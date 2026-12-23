@@ -5,7 +5,7 @@ architecture works in practice. The app we use now is the same system rewritten 
 (private repository, screenshots on [baghi.dev](https://baghi.dev/en/#projects)).
 
 The version before this one was a desktop program:
-[inventory-system-desktop](https://github.com/yusifbagiyev/inventory-system-desktop).
+[inventory-system-desktop](https://github.com/yusifbaghiyev/inventory-system-desktop).
 
 ## What it does
 
