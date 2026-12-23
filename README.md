@@ -2,7 +2,7 @@
 
 > This is an older version of my inventory app. I built it as microservices mainly to learn how that
 > architecture works in practice. The app we actually use now is the same system rewritten as a
-> modular monolith: [Inventory-Management-Modular-Monolith](https://github.com/yusifbagiyev/Inventory-Management-Modular-Monolith).
+> modular monolith (private repository, screenshots on [baghi.dev](https://baghi.dev/en/#projects)).
 
 A microservices-based inventory management system built with .NET 8 for tracking products, managing transfers between departments, and handling approval workflows.
 
