@@ -1,139 +1,71 @@
-# Inventory Management System
+# Inventory management (microservices version)
 
-> This is an older version of my inventory app. I built it as microservices mainly to learn how that
-> architecture works in practice. The app we actually use now is the same system rewritten as a
-> modular monolith (private repository, screenshots on [baghi.dev](https://baghi.dev/en/#projects)).
+This is an older version of my inventory app. I built it as microservices mainly to learn how that
+architecture works in practice. The app we use now is the same system rewritten as a modular monolith
+(private repository, screenshots on [baghi.dev](https://baghi.dev/en/#projects)).
 
-A microservices-based inventory management system built with .NET 8 for tracking products, managing transfers between departments, and handling approval workflows.
+The version before this one was a desktop program:
+[inventory-system-desktop](https://github.com/yusifbagiyev/inventory-system-desktop).
 
-## Features
+## What it does
 
-- **Product Management** - Add, edit, delete products with images and track their status
-- **Inventory Transfers** - Move products between departments with full history tracking
-- **Approval Workflow** - Request and approve changes for controlled environments
-- **Real-time Notifications** - Get instant updates via SignalR and WhatsApp integration
-- **Role-based Access** - Admin, Manager, and User roles with fine-grained permissions
-- **Department & Category Management** - Organize products by location and type
-- **Search & Filtering** - Find products quickly with Azerbaijani language support
-- **Export Options** - Generate PDF and Word reports
+It keeps track of IT equipment: which department and which person has each device, and every move a
+device makes.
 
-## Architecture
+- products with photos, categories and departments;
+- transfers between departments, with the full history of each device;
+- an approval step: a user without direct rights sends a request, and a manager approves or rejects it;
+- notifications in the app over SignalR and to a WhatsApp group;
+- three roles: Admin, Manager and User;
+- search that understands Azerbaijani letters;
+- PDF and Word reports.
 
-The system uses a microservices architecture:
+## How it is split
 
-| Service | Description |
-|---------|-------------|
-| API Gateway | Routes requests using Ocelot |
-| Identity Service | Handles authentication and user management |
-| Product Service | Manages products, categories, and departments |
-| Route Service | Tracks inventory movements and transfers |
-| Approval Service | Manages approval requests and workflows |
-| Notification Service | Real-time notifications via SignalR |
-| Web Application | User interface |
+| Service | What it does |
+|---|---|
+| API Gateway | routes requests to the services (Ocelot) |
+| Identity | sign-in, users and roles |
+| Product | products, categories and departments |
+| Route | transfers and the history of each device |
+| Approval | approval requests |
+| Notification | in-app notifications and WhatsApp messages |
+| Web | the user interface |
 
-## Tech Stack
+The services talk to each other over RabbitMQ. Each one has the same four projects: API, Application,
+Domain and Infrastructure, and its commands and queries go through MediatR. Everything runs on .NET 8
+with PostgreSQL and EF Core. Logs go to Seq through Serilog.
 
-- **.NET 8** - Backend framework
-- **PostgreSQL** - Database
-- **RabbitMQ** - Message broker for service communication
-- **SignalR** - Real-time notifications
-- **Entity Framework Core** - ORM
-- **MediatR** - CQRS pattern implementation
-- **Docker** - Containerization
-- **Nginx** - Reverse proxy with SSL
-- **Serilog + Seq** - Centralized logging
-- **JWT** - Authentication
+## Running it
 
-## Getting Started
-
-### Prerequisites
-
-- Docker and Docker Compose
-- .NET 8 SDK (for local development)
-
-### Running with Docker
-
-1. Clone the repository
-```bash
-git clone https://github.com/yourusername/inventory-management.git
-cd inventory-management
-```
-
-2. Create a `.env` file with your configuration:
-```env
-DB_USER=postgres
-DB_PASSWORD=your_password
-RABBITMQ_USER=guest
-RABBITMQ_PASSWORD=guest
-JWT_SECRET_KEY=your_secret_key
-JWT_ISSUER=your_issuer
-JWT_AUDIENCE=your_audience
-SEQ_ADMIN_PASSWORD=your_password
-```
-
-3. Start the services
-```bash
-docker-compose up -d
-```
-
-4. Access the application at `https://localhost` and sign in with the seeded demo admin (`admin` / `Admin12345`)
-
-### Local Development
-
-Each service can be run individually:
+Each service starts on its own with the .NET 8 SDK:
 
 ```bash
-cd src/ProductService.API
+cd ProductService.API
 dotnet run
 ```
 
-Development ports:
-- Web App: 5051
-- API Gateway: 5000
-- Product Service: 5001
-- Route Service: 5002
-- Identity Service: 5003
-- Approval Service: 5004
-- Notification Service: 5005
-- Seq Dashboard: 5342
+Ports in development: Web 5051, API Gateway 5000, Product 5001, Route 5002, Identity 5003, Approval 5004,
+Notification 5005. The five services show Swagger at `/swagger`.
 
-## Project Structure
+`docker-compose.yml` starts everything together: PostgreSQL, RabbitMQ, the services, Seq and nginx.
+It reads its settings from a `.env` file next to it:
 
-```
-├── src/
-│   ├── ApiGateway/
-│   ├── IdentityService.API/
-│   ├── IdentityService.Application/
-│   ├── IdentityService.Domain/
-│   ├── IdentityService.Infrastructure/
-│   ├── ProductService.API/
-│   ├── ProductService.Application/
-│   ├── ProductService.Domain/
-│   ├── ProductService.Infrastructure/
-│   ├── RouteService.API/
-│   ├── RouteService.Application/
-│   ├── RouteService.Domain/
-│   ├── RouteService.Infrastructure/
-│   ├── ApprovalService.API/
-│   ├── ApprovalService.Application/
-│   ├── ApprovalService.Domain/
-│   ├── ApprovalService.Infrastructure/
-│   ├── NotificationService.API/
-│   ├── NotificationService.Application/
-│   ├── NotificationService.Domain/
-│   ├── NotificationService.Infrastructure/
-│   ├── InventoryManagement.Web/
-│   └── SharedServices/
-├── docker-compose.yml
-└── nginx.conf
+```env
+DB_USER=
+DB_PASSWORD=
+RABBITMQ_USER=
+RABBITMQ_PASSWORD=
+JWT_SECRET_KEY=
+JWT_ISSUER=
+JWT_AUDIENCE=
+SEQ_ADMIN_PASSWORD=
+WHATSAPP_INSTANCE_ID=
+WHATSAPP_API_TOKEN=
+WHATSAPP_GROUP_ID=
 ```
 
-## API Documentation
+The nginx container also expects an `nginx.conf` and certificates in `ssl/` beside the compose file.
+A config to start from is in `InventoryManagement.Web/nginx/`.
 
-When running in development mode, Swagger documentation is available at:
-- Product Service: `http://localhost:5001/swagger`
-- Route Service: `http://localhost:5002/swagger`
-- Identity Service: `http://localhost:5003/swagger`
-- Approval Service: `http://localhost:5004/swagger`
-- Notification Service: `http://localhost:5005/swagger`
-
+The first run seeds a demo admin account (`admin` / `Admin12345`).
