@@ -4,7 +4,7 @@ window.AppConfig = (function () {
 
     const hostname = window.location.hostname;
     const protocol = window.location.protocol;
-    const isProduction = hostname.includes('inventory166.az');
+    const isProduction = hostname.includes('inventory.example.com');
     const isDevelopment = !isProduction;
 
     const config = {

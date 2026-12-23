@@ -56,7 +56,7 @@ builder.Services.AddCors(options =>
         {
             var allowedOrigins = builder.Environment.IsDevelopment()
             ? new[] { "http://localhost:5051", "https://localhost:7171" }
-            : new[] { "https://inventory166.az", "https://inventory166.az" };
+            : new[] { "https://inventory.example.com" };
 
             policy.WithOrigins(allowedOrigins)
                   .AllowAnyMethod()

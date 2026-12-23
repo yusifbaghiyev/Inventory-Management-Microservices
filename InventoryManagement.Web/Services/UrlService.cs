@@ -20,7 +20,7 @@ namespace InventoryManagement.Web.Services
 
             var baseUrl = _environment.IsDevelopment()
                 ? _configuration[$"ApiGateway:BaseUrl"]
-                : "https://inventory166.az";
+                : "https://inventory.example.com";
 
             return $"{baseUrl}{relativePath}";
         }
